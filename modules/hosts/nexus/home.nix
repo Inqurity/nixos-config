@@ -161,7 +161,7 @@
       };
     };
 
-    home.sessionVariables.NIXOS_OZONE_WL = ./.;
+    home.sessionVariables.NIXOS_OZONE_WL = "1";
   	#  wayland.windowManager.hyprland.settings = {
   	#    "$mod" = "SUPER";
   	#    bind =

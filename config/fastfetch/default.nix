@@ -1,7 +1,6 @@
 { config, pkgs, ... }:
 
 let
-  inherit (config.lib.file) mkOutOfStoreSymlink;
 in {
   programs.fastfetch = {
     enable = true;
@@ -186,5 +185,5 @@ in {
     };
   };
 
-  xdg.configFile."fastfetch/logo.txt".source = mkOutOfStoreSymlink "/etc/nixos/config/fastfetch/logo.txt";
+  xdg.configFile."fastfetch/logo.txt".source = ./logo.txt;
 }

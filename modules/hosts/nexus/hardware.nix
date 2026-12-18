@@ -22,7 +22,7 @@
   
     swapDevices = [{
       device = "/var/lib/swapfile";
-      size = 8*1024; # 8 GiB
+      size = 16*1024; # 16 GiB
     }];
 
     nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

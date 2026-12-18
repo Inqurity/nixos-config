@@ -6,30 +6,30 @@
       self.nixosModules.myHomeManager
       inputs.nixos-hardware.nixosModules.asus-fx506hm
 
-      inputs.qylock.nixosModules.default ({ pkgs, ... }: {
-        services.displayManager.sddm.enable = true;
-        services.displayManager.sddm.wayland.enable = true;
-
-        programs.qylock = {
-          enable = true;
-          theme = "man-bicycle"; # any directory name under themes/
-          # sddm.enable = true;     # installs theme + sets it active (default)
-          # quickshell.enable = true; # adds `qylock-lock` to PATH (default)
-
-          # Optional per-theme tweaks (replaces the interactive prompts):
-          /*
-          themeOptions = {
-            terraria.backgroundMode = "time"; # time | random | static
-            Genshin.backgroundMode = "time";
-            clockwork.orbital = {
-              themeMode = "dark";
-              enableWindup = true;
-            };
-            osu.gameMode = "menu"; # menu | game
-          };
-          */
-        };
-      })
+      # inputs.qylock.nixosModules.default ({ pkgs, ... }: {
+      #   services.displayManager.sddm.enable = true;
+      #   services.displayManager.sddm.wayland.enable = true;
+      #
+      #   programs.qylock = {
+      #     enable = true;
+      #     theme = "man-bicycle"; # any directory name under themes/
+      #     # sddm.enable = true;     # installs theme + sets it active (default)
+      #     # quickshell.enable = true; # adds `qylock-lock` to PATH (default)
+      #
+      #     # Optional per-theme tweaks (replaces the interactive prompts):
+      #     /*
+      #     themeOptions = {
+      #       terraria.backgroundMode = "time"; # time | random | static
+      #       Genshin.backgroundMode = "time";
+      #       clockwork.orbital = {
+      #         themeMode = "dark";
+      #         enableWindup = true;
+      #       };
+      #       osu.gameMode = "menu"; # menu | game
+      #     };
+      #     */
+      #   };
+      # })
     ];
   };
 
@@ -41,8 +41,13 @@
       inputs.sops-nix.nixosModules.sops
     ];
 
+    nixpkgs.config.permittedInsecurePackages = [
+                "clion-2026.2.4.1"
+    ];
+    # kys
+
     sops = {
-      defaultSopsFile = /etc/nixos/secrets/secrets.yaml;
+      defaultSopsFile = ./../../../secrets/secrets.yaml;
       defaultSopsFormat = "yaml";
       age.keyFile = "/home/tem/.config/sops/age/keys.txt";
       secrets = {
@@ -85,28 +90,28 @@
     # You can disable this if you're only using the Wayland session.
     # services.xserver.enable = true;
 		
-    #obs virtual cam
-    boot.extraModulePackages = with config.boot.kernelPackages; [
-      v4l2loopback.out
-    ];
+    # obs virtual cam (ts got broken after an update)
+    # boot.extraModulePackages = with config.boot.kernelPackages; [
+    #   v4l2loopback
+    # ];
+    
+    # boot.kernelModules = [
+    #   "v4l2loopback"
+    # ];
 
-    boot.kernelModules = [
-      "v4l2loopback"
-    ];
-
-    boot.extraModprobeConfig = ''
-      options v4l2loopback exclusive_caps=1 card_label="Virtual Camera"
-    '';
+    # boot.extraModprobeConfig = ''
+    #   options v4l2loopback exclusive_caps=1 card_label="Virtual Camera"
+    # '';
 
     # Enable KDE Plasma Desktop Environment.
-    services.displayManager.sddm.enable = true;
+    services.displayManager.ly.enable = true;
+    # services.displayManager.sddm.wayland.enable = true;
     services.desktopManager.plasma6.enable = true;
     environment.plasma6.excludePackages = with pkgs.kdePackages; [ 
       discover
       elisa
       spectacle
       kwin
-      kwin-x11
       konsole
       plasma-desktop
       plasma-workspace
@@ -114,8 +119,8 @@
 
     # Configure keymap in X11
     services.xserver.xkb = {
-      layout = "us";
-      variant = "colemak_dh";
+      layout = "us,us";
+      variant = "colemak_dh,";
     };
 
     # Enable CUPS to print documents.
@@ -141,7 +146,7 @@
     users.users."tem" = {
       isNormalUser = true;
       description = "tem";
-      extraGroups = [ "networkmanager" "wheel" "libvirtd" "cdemu" "cdrom" ];
+      extraGroups = [ "networkmanager" "wheel" "libvirtd" "cdemu" "cdrom" "docker" ];
       packages = with pkgs; [
         # kdePackages.kate
         # thunderbird
@@ -185,8 +190,20 @@
 
     programs.virt-manager.enable = true;
     users.groups.libvirtd.members = ["tem"];
-    virtualisation.libvirtd.enable = true;
+    virtualisation.libvirtd = {
+	enable = true;
+	qemu.vhostUserPackages = with pkgs; [ virtiofsd ];
+    };
     virtualisation.spiceUSBRedirection.enable = true;
+    # virtualisation.waydroid.enable = true;
+    # Newer kernel versions may need
+    # virtualisation.waydroid.package = pkgs.waydroid-nftables;
+
+    virtualisation.docker.enable = true;
+    virtualisation.docker.rootless = {
+      enable = true;
+      setSocketVariable = true;
+    };
 
     programs.hyprland = {
       enable = true;
@@ -195,11 +212,20 @@
 
     programs.fish.enable = true;
 
-    programs.cdemu.enable = true;
+    # programs.cdemu.enable = true;
 
     users.extraUsers.tem = {
       shell = pkgs.fish;
     };
+
+    nix.settings.substituters = [
+      "https://nix-community.cachix.org"
+    ];
+
+    nix.settings.trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+    ];
+
 
     # Some programs need SUID wrappers, can be configured further or are
     # started in user sessions.
@@ -229,7 +255,7 @@
 		    enable32Bit = true;
 		  };
 
-		#   services.xserver.videoDrivers = [ "modesetting" "nvidia" ];
+		#   services.xserver.videoDrivers = [ "modesetting./.nvidia" ];
 		#
 		#   hardware.nvidia = {
 		#     modesetting.enable = true;
@@ -256,15 +282,15 @@
 		#
 		#   services.udev.extraRules = ''
 		#     # Remove NVIDIA USB xHCI Host Controller devices, if present
-		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c0330", ATTR{power/control}="auto", ATTR{remove}="1"
+		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c0330", ATTR{power/control}="auto", ATTR{remove}=./.
 		#     # Remove NVIDIA USB Type-C UCSI devices, if present
-		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c8000", ATTR{power/control}="auto", ATTR{remove}="1"
+		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x0c8000", ATTR{power/control}="auto", ATTR{remove}=./.
 		#     # Remove NVIDIA Audio devices, if present
-		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{power/control}="auto", ATTR{remove}="1"
+		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x040300", ATTR{power/control}="auto", ATTR{remove}=./.
 		#     # Remove NVIDIA VGA/3D controller devices
-		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", ATTR{power/control}="auto", ATTR{remove}="1"
+		#     ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x10de", ATTR{class}=="0x03[0-9]*", ATTR{power/control}="auto", ATTR{remove}=./.
 		#   '';
-		#   boot.blacklistedKernelModules = [ "nouveau" "nvidia" "nvidia_drm" "nvidia_modeset" ];
+		#   boot.blacklistedKernelModules = [ "nouveau./.nvidia./.nvidia_drm./.nvidia_modeset" ];
     # === END OF NVIDIA CONFIGURATION ===
 
     services.xserver.xkb.options = "ctrl:nocaps";
@@ -281,8 +307,9 @@
 
     # laptop
     
-    # powerManagement.enable = true;
-    # services.thermald.enable = true;
+    powerManagement.enable = true;
+    services.thermald.enable = true;
+    powerManagement.powertop.enable = true;
     # services.tlp = {
     #   enable = true;
     #   settings = {

@@ -18,7 +18,7 @@
   flake.homeModules.temModule = { pkgs, inputs, ... }:
   let
     # 1. Define the path to your programs directory
-    programsDir = /etc/nixos/config;
+    programsDir = ./../../../config;
   
     # 2. Get the content of the directory
     files = builtins.readDir programsDir;
@@ -32,7 +32,7 @@
     programImports = map (name: programsDir + "/${name}") directories;
   in {
     imports = [
-     # (import /etc/nixos/config/quickshell/build.nix {inherit pkgs inputs ;})
+     # (import ./config/quickshell/build.nix {inherit pkgs inputs ;})
     ] ++ programImports; # straight out of ilyamiro's config
     # Home Manager needs a bit of information about you and the
     # paths it should manage.
@@ -41,6 +41,9 @@
   
     home.packages = with pkgs; [                               
       # my shit
+      cudaPackages.cudatoolkit
+      llama-cpp-cuda
+
       ffmpeg
       git
       godot3
@@ -50,15 +53,16 @@
       unrar
       obs-studio
       libreoffice
-      amberol
+      # amberol
       obsidian
       steam-run
       thunderbird
       cloudflare-warp
       zoom-us
-      jetbrains.clion
+      clion
       typst-live
       qbittorrent
+      kew
 
       cliphist
       # kdePackages.knewstuff
@@ -91,6 +95,7 @@
       adw-gtk3
       kdePackages.breeze
       kdePackages.breeze-icons
+      kdePackages.qt6ct
       darkly
       eza
       fontconfig
@@ -134,7 +139,7 @@
   
       ### illogical-impulse-quickshell-git
       #(config.lib.nixGL.wrap quickshell.packages.x86_64-linux.default)
-      (import /etc/nixos/config/quickshell/build.nix { inherit pkgs quickshell inputs; 
+      (import ./../../../config/quickshell/build.nix { inherit pkgs quickshell inputs; 
       #nixGLWrap = config.lib.nixGL.wrap;
       })
       ];
@@ -145,6 +150,7 @@
         cursor_trail = 1;
 	include = "matugen-colors.conf";
 	window_padding_width = 16;
+	remember_window_size = "no";
       };
     };
 
@@ -155,7 +161,7 @@
       };
     };
 
-    home.sessionVariables.NIXOS_OZONE_WL = "1";
+    home.sessionVariables.NIXOS_OZONE_WL = ./.;
   	#  wayland.windowManager.hyprland.settings = {
   	#    "$mod" = "SUPER";
   	#    bind =
@@ -177,6 +183,7 @@
   	#          9)
   	#      );
   	#  };
+    
     services.hyprpolkitagent.enable = true;
     # This value determines the Home Manager release that your
     # configuration is compatible with. This helps avoid breakage

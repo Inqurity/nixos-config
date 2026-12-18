@@ -1,7 +1,6 @@
 { config, ... }:
 
 let
-  inherit (config.lib.file) mkOutOfStoreSymlink;
 in {
   wayland.windowManager.hyprland = {
     enable = true;
@@ -9,6 +8,7 @@ in {
     xwayland.enable = true;
   };
 
-  xdg.configFile."hypr".source = "/etc/nixos/config/hyprland";
+  xdg.configFile."hypr".source = ./.;
   xdg.configFile."hypr".recursive = true;
+
 }

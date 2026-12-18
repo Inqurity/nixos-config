@@ -30,13 +30,17 @@
       url = "github:NixOS/nixos-hardware";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nvf = {
+      url = "github:notashelf/nvf";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, flake-parts, sops-nix, home-manager, quickshell, qylock, nixos-hardware, ... } @ inputs: flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);/*: {
     
     perSystem = { self', inputs', pkgs, system }: {
       packages = {
-        illogical-impulse-quickshell-wrapper = pkgs.callPackage /etc/nixos/config/quickshell/build.nix {
+        illogical-impulse-quickshell-wrapper = pkgs.callPackage ./config/quickshell/build.nix {
           quickshell = inputs'.quickshell;
 	};
       };

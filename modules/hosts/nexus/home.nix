@@ -43,10 +43,16 @@
       # my shit
       cudaPackages.cudatoolkit
       llama-cpp-cuda
-
+	
+      mpv
+      yt-dlp
       ffmpeg
       git
-      godot3
+      # godot3
+      godot
+      localsend
+      aseprite
+      w3m
       btop
       fastfetch
       vlc

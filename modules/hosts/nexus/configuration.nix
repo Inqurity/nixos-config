@@ -218,8 +218,9 @@
       shell = pkgs.fish;
     };
 
-    nix.settings.substituters = [
+    nix.settings.extra-substituters = [
       "https://nix-community.cachix.org"
+      "https://cache.nixos.org/"
     ];
 
     nix.settings.trusted-public-keys = [
